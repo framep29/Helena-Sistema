@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Reporte Diario · Chocotejas</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #1A0D05;
+  --card: #241208;
+  --card2: #2E1810;
+  --gold: #D4A043;
+  --gold2: #F2C86B;
+  --green: #25D366;
+  --red: #E74C3C;
+  --orange: #E67E22;
+  --text: #F5E8CC;
+  --muted: rgba(245,232,204,0.45);
+  --border: rgba(212,160,67,0.22);
+  --radius: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { font-size: 15px; }
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 60px;
+}
+
+/* TOP BAR */
+.topbar {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: 18px 20px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.topbar-icon { font-size: 28px; line-height: 1; }
+.topbar-text h1 { font-size: 16px; font-weight: 800; color: var(--gold2); }
+.topbar-text p  { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+/* STEPS */
+.steps {
+  display: flex;
+  padding: 14px 20px 0;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.steps::-webkit-scrollbar { display: none; }
+.step {
+  flex-shrink: 0;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1.5px solid var(--border);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.step.active { background: var(--gold); border-color: var(--gold); color: #1A0D05; }
+.step.done   { border-color: var(--green); color: var(--green); }
+
+/* SCREEN */
+.screen { display: none; padding: 16px 16px 0; animation: fadeUp 0.25s ease; }
+.screen.visible { display: block; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+/* CARD */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.card-title {
+  padding: 13px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.card-body { padding: 14px 16px; }
+
+/* FIELDS */
+.field { margin-bottom: 13px; }
+.field:last-child { margin-bottom: 0; }
+label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+input, select {
+  width: 100%;
+  background: var(--card2);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 13px;
+  font-size: 14px;
+  font-family: 'Sora', sans-serif;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s;
+  appearance: none;
+  -webkit-appearance: none;
+}
+input:focus, select:focus { border-color: var(--gold); }
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%23D4A043' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  padding-right: 34px;
+  cursor: pointer;
+}
+input[type=date]::-webkit-calendar-picker-indicator { filter: invert(0.7) sepia(1) saturate(3) hue-rotate(5deg); }
+input[type=time]::-webkit-calendar-picker-indicator { filter: invert(0.7) sepia(1) saturate(3) hue-rotate(5deg); }
+input::placeholder { color: rgba(245,232,204,0.25); }
+
+/* ROW 2 */
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* TOGGLE TURNO */
+.turno-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tbtn {
+  background: var(--card2);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  user-select: none;
+}
+.tbtn .ti { font-size: 20px; display: block; margin-bottom: 3px; }
+.tbtn.on { background: var(--gold); border-color: var(--gold); color: #1A0D05; }
+
+/* ARMADORAS LIST */
+.armadora-row {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 13px;
+  margin-bottom: 8px;
+  transition: border-color 0.2s;
+}
+.armadora-row:last-child { margin-bottom: 0; }
+.armadora-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold2);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.armadora-name .puesto-tag {
+  font-size: 10px;
+  background: rgba(212,160,67,0.15);
+  color: var(--gold);
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.prod-row { display: grid; grid-template-columns: 1fr 80px; gap: 7px; margin-bottom: 7px; align-items: end; }
+.prod-row:last-child { margin-bottom: 0; }
+.btn-add-prod {
+  width: 100%;
+  background: transparent;
+  border: 1.2px dashed rgba(212,160,67,0.35);
+  border-radius: 8px;
+  padding: 7px;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 7px;
+  font-family: 'Sora', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: border-color 0.2s;
+}
+.btn-add-prod:hover { border-color: var(--gold); }
+.btn-rm-prod {
+  background: rgba(231,76,60,0.12);
+  border: none;
+  border-radius: 7px;
+  width: 32px; height: 38px;
+  color: var(--red);
+  font-size: 15px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+.btn-rm-prod:hover { background: rgba(231,76,60,0.22); }
+
+/* PARADA */
+.parada-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  cursor: pointer;
+  user-select: none;
+}
+.parada-label { font-size: 13px; font-weight: 600; }
+.sw { width: 42px; height: 23px; background: rgba(255,255,255,0.12); border-radius: 12px; position: relative; transition: background 0.22s; flex-shrink:0; }
+.sw::after { content:''; position:absolute; width:17px; height:17px; background:#fff; border-radius:50%; top:3px; left:3px; transition:transform 0.22s; box-shadow:0 1px 4px rgba(0,0,0,0.35); }
+.sw.on { background: var(--orange); }
+.sw.on::after { transform: translateX(19px); }
+.parada-extra { padding: 0 16px 14px; display: none; }
+.parada-extra.vis { display: block; animation: fadeUp 0.2s ease; }
+
+/* PREVIEW WA */
+.wa-card {
+  background: #0B1A0E;
+  border: 1px solid rgba(37,211,102,0.3);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.wa-header {
+  background: #075E54;
+  padding: 11px 15px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+.wa-bubble {
+  padding: 14px 15px;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: #d4f5d4;
+  white-space: pre-wrap;
+  line-height: 1.65;
+}
+.wa-footer { padding: 0 14px 14px; }
+.btn-wa {
+  width: 100%;
+  background: var(--green);
+  border: none;
+  border-radius: 11px;
+  padding: 13px;
+  color: #0B1A0E;
+  font-family: 'Sora', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: opacity 0.2s;
+}
+.btn-wa:active { opacity: 0.82; }
+.btn-wa svg { flex-shrink: 0; }
+
+/* NAV BUTTONS */
+.nav { display: flex; gap: 10px; padding: 0 16px; margin-top: 14px; }
+.btn-nav {
+  flex: 1;
+  padding: 13px;
+  border-radius: 12px;
+  font-family: 'Sora', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: opacity 0.15s;
+}
+.btn-nav:active { opacity: 0.8; }
+.btn-back { background: var(--card2); color: var(--muted); border: 1px solid var(--border); }
+.btn-next { background: var(--gold); color: #1A0D05; }
+.btn-next.full { flex: 1; }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(70px);
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  z-index: 99;
+  white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* INSTRUCCIONES */
+.inst-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.inst-item:last-child { border-bottom: none; }
+.inst-num {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #1A0D05;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.inst-text { font-size: 13px; line-height: 1.5; color: var(--text); }
+.inst-text strong { color: var(--gold2); }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-icon">🍫</div>
+  <div class="topbar-text">
+    <h1>Reporte Diario</h1>
+    <p>Armado Chocotejas · completa al final del turno</p>
+  </div>
+</div>
+
+<!-- STEPS -->
+<div class="steps">
+  <div class="step active" id="stp1" onclick="goStep(1)">1 · Día</div>
+  <div class="step" id="stp2" onclick="goStep(2)">2 · Producción</div>
+  <div class="step" id="stp3" onclick="goStep(3)">3 · Paradas</div>
+  <div class="step" id="stp4" onclick="goStep(4)">4 · Enviar</div>
+</div>
+
+<!-- ===== PASO 1: DÍA ===== -->
+<div class="screen visible" id="screen1">
+  <div class="card" style="margin-top:14px;">
+    <div class="card-title">📅 Información del día</div>
+    <div class="card-body">
+      <div class="field">
+        <label>Fecha</label>
+        <input type="date" id="fecha" />
+      </div>
+      <div class="field">
+        <label>Turno</label>
+        <div class="turno-row">
+          <div class="tbtn on" data-t="Mañana" onclick="selTurno(this)"><span class="ti">🌅</span>Mañana</div>
+          <div class="tbtn"    data-t="Tarde"  onclick="selTurno(this)"><span class="ti">🌇</span>Tarde</div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Hora inicio</label>
+          <input type="time" id="hIni" value="07:45" />
+        </div>
+        <div class="field">
+          <label>Hora fin</label>
+          <input type="time" id="hFin" value="15:45" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ℹ️ Cómo usar</div>
+    <div class="card-body">
+      <div class="inst-item">
+        <div class="inst-num">1</div>
+        <div class="inst-text">Llena la <strong>fecha y horario</strong> del día.</div>
+      </div>
+      <div class="inst-item">
+        <div class="inst-num">2</div>
+        <div class="inst-text">En la siguiente pantalla ingresá <strong>qué produjo cada armadora</strong> y cuántas unidades.</div>
+      </div>
+      <div class="inst-item">
+        <div class="inst-num">3</div>
+        <div class="inst-text">Si hubo paradas, anotá el motivo y los minutos.</div>
+      </div>
+      <div class="inst-item">
+        <div class="inst-num">4</div>
+        <div class="inst-text"><strong>Copiá el mensaje</strong> y pegalo en WhatsApp.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="btn-nav btn-next full" onclick="paso1next()">Siguiente →</button>
+  </div>
+</div>
+
+<!-- ===== PASO 2: PRODUCCIÓN ===== -->
+<div class="screen" id="screen2">
+  <div style="margin-top:14px;" id="armaList"></div>
+  <div class="nav">
+    <button class="btn-nav btn-back" onclick="goStep(1)">← Atrás</button>
+    <button class="btn-nav btn-next" onclick="goStep(3)">Siguiente →</button>
+  </div>
+</div>
+
+<!-- ===== PASO 3: PARADAS ===== -->
+<div class="screen" id="screen3">
+  <div class="card" style="margin-top:14px;">
+    <div class="card-title">⚠️ Paradas no previstas</div>
+
+    <div class="parada-bar" onclick="toggleParada('1')">
+      <span class="parada-label">¿Hubo paradas hoy?</span>
+      <div class="sw" id="sw1"></div>
+    </div>
+    <div class="parada-extra" id="pe1">
+      <div class="field">
+        <label>Minutos de parada</label>
+        <input type="number" id="pMin" placeholder="ej: 20" min="1" inputmode="numeric" />
+      </div>
+      <div class="field">
+        <label>Motivo</label>
+        <select id="pMotivo" onchange="checkOtro()">
+          <option value="">Seleccionar...</option>
+          <option>Falta de material</option>
+          <option>Falla de máquina</option>
+          <option>Espera de instrucciones</option>
+          <option>Limpieza no programada</option>
+          <option>Corte de luz</option>
+          <option>Accidente / incidente</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div class="field" id="pOtroField" style="display:none;">
+        <label>Especificar</label>
+        <input type="text" id="pOtro" placeholder="Describir..." />
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💬 Observaciones</div>
+    <div class="card-body">
+      <div class="field">
+        <label>Nota adicional (opcional)</label>
+        <input type="text" id="obs" placeholder="Ej: Faltó una armadora por enfermedad" />
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="btn-nav btn-back" onclick="goStep(2)">← Atrás</button>
+    <button class="btn-nav btn-next" onclick="generarMensaje()">Ver mensaje →</button>
+  </div>
+</div>
+
+<!-- ===== PASO 4: ENVIAR ===== -->
+<div class="screen" id="screen4">
+  <div style="margin-top:14px;" class="wa-card">
+    <div class="wa-header">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Mensaje generado — listo para enviar
+    </div>
+    <div class="wa-bubble" id="waBubble"></div>
+    <div class="wa-footer">
+      <button class="btn-wa" onclick="copiar()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        Copiar y pegar en WhatsApp
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Qué hacer después</div>
+    <div class="card-body">
+      <div class="inst-item">
+        <div class="inst-num">1</div>
+        <div class="inst-text">Tocá <strong>"Copiar y pegar en WhatsApp"</strong> arriba.</div>
+      </div>
+      <div class="inst-item">
+        <div class="inst-num">2</div>
+        <div class="inst-text">Abrí WhatsApp y enviá el mensaje a la persona encargada del Excel.</div>
+      </div>
+      <div class="inst-item">
+        <div class="inst-num">3</div>
+        <div class="inst-text">Esa persona pega los datos en el Excel — en <strong>30 segundos</strong> está actualizado.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="btn-nav btn-back" onclick="goStep(3)">← Corregir</button>
+    <button class="btn-nav btn-next" onclick="nuevo()">Nuevo día ↺</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---- DATOS FIJOS ----
+const ARMADORAS = [
+  { nombre: 'Anita Valenzuela',   puesto: 'Puesto 1' },
+  { nombre: 'Diana Muñoz',        puesto: 'Puesto 2' },
+  { nombre: 'Jenny Venavente',    puesto: 'Puesto 3' },
+  { nombre: 'Maribel Granda',     puesto: 'Puesto 4' },
+  { nombre: 'Valeria del Aguila', puesto: 'Puesto 5' },
+  { nombre: 'Isabel Ayauca',      puesto: 'Puesto 6' },
+  { nombre: 'Liz Garcia',         puesto: 'Reemplazo' },
+  { nombre: 'Rosa Soriano',       puesto: 'Reemplazo' },
+  { nombre: 'Veronica Muñante',   puesto: 'Reemplazo' },
+];
+
+const PRODUCTOS = [
+  'Ch Guayaba','Ch P&P','Ch Guindón','Ch Naranja','Ch Pecana',
+  'Ch Pecana Cocktail','Ch Guayaba Cocktail','Ch Naranja Cocktail',
+  'Ch Guindón Cocktail','Teja de Limón','Teja de Naranja','Teja de Pecana',
+  'PCR x50','PCR x30'
+];
+
+const ESTANDARES = {
+  'Ch Guayaba':1000,'Ch P&P':500,'Ch Guindón':500,'Ch Naranja':1000,
+  'Ch Pecana':2000,'Ch Pecana Cocktail':1000,'Ch Guayaba Cocktail':500,
+  'Ch Naranja Cocktail':500,'Ch Guindón Cocktail':500,
+  'Teja de Limón':1333,'Teja de Naranja':1333,'Teja de Pecana':1333,
+  'PCR x50':1500,'PCR x30':167
+};
+
+let turno = 'Mañana';
+let paradaOn = false;
+let currentStep = 1;
+let lotePorArmadora = {}; // armadora -> [{prod, uni}]
+
+// ---- INIT ----
+window.onload = () => {
+  const hoy = new Date();
+  document.getElementById('fecha').value = hoy.toISOString().split('T')[0];
+  ARMADORAS.forEach(a => { lotePorArmadora[a.nombre] = [{ prod: '', uni: '' }]; });
+  renderArmadoras();
+};
+
+// ---- TURNO ----
+function selTurno(el) {
+  document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+  turno = el.dataset.t;
+}
+
+// ---- STEPS ----
+function goStep(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('visible'));
+  document.getElementById('screen' + n).classList.add('visible');
+  document.querySelectorAll('.step').forEach((s, i) => {
+    s.classList.remove('active', 'done');
+    if (i + 1 < n) s.classList.add('done');
+    if (i + 1 === n) s.classList.add('active');
+  });
+  currentStep = n;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function paso1next() {
+  if (!document.getElementById('fecha').value) {
+    toast('Elegí la fecha primero'); return;
+  }
+  goStep(2);
+}
+
+// ---- RENDER ARMADORAS ----
+function prodOpts(selected) {
+  return PRODUCTOS.map(p =>
+    `<option value="${p}" ${p === selected ? 'selected' : ''}>${p}</option>`
+  ).join('');
+}
+
+function renderArmadoras() {
+  const cont = document.getElementById('armaList');
+  cont.innerHTML = ARMADORAS.map((a, ai) => {
+    const lotes = lotePorArmadora[a.nombre] || [{ prod: '', uni: '' }];
+    const rows = lotes.map((l, li) => `
+      <div class="prod-row" id="pr-${ai}-${li}">
+        <div class="field" style="margin:0;">
+          <label style="margin-bottom:3px;">Producto</label>
+          <select onchange="upd(${ai},${li},'prod',this.value)" style="padding:9px 32px 9px 11px;">
+            <option value="">— no trabajó —</option>${prodOpts(l.prod)}
+          </select>
+        </div>
+        <div class="field" style="margin:0;">
+          <label style="margin-bottom:3px;">Unidades</label>
+          <input type="number" value="${l.uni}" placeholder="0" min="0" inputmode="numeric"
+            style="padding:9px 11px;"
+            onchange="upd(${ai},${li},'uni',this.value)" />
+        </div>
+        ${li > 0 ? `<button class="btn-rm-prod" onclick="rmLote(${ai},${li})">✕</button>` : '<div style="width:32px;"></div>'}
+      </div>
+    `).join('');
+
+    return `
+      <div class="card armadora-row" style="margin-bottom:10px;margin-top:${ai===0?'14px':'0'};">
+        <div class="card-title">
+          👤 ${a.nombre}
+          <span class="puesto-tag">${a.puesto}</span>
+        </div>
+        <div class="card-body" style="padding-bottom:10px;" id="lotes-${ai}">
+          ${rows}
+          <button class="btn-add-prod" onclick="addLote(${ai})">＋ agregar producto</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function upd(ai, li, campo, val) {
+  const nombre = ARMADORAS[ai].nombre;
+  if (!lotePorArmadora[nombre][li]) lotePorArmadora[nombre][li] = {};
+  lotePorArmadora[nombre][li][campo] = val;
+  // Auto-fill standard in placeholder if product selected
+}
+
+function addLote(ai) {
+  const nombre = ARMADORAS[ai].nombre;
+  lotePorArmadora[nombre].push({ prod: '', uni: '' });
+  renderArmadoras();
+}
+
+function rmLote(ai, li) {
+  const nombre = ARMADORAS[ai].nombre;
+  lotePorArmadora[nombre].splice(li, 1);
+  renderArmadoras();
+}
+
+// ---- PARADA ----
+function toggleParada() {
+  paradaOn = !paradaOn;
+  document.getElementById('sw1').classList.toggle('on', paradaOn);
+  document.getElementById('pe1').classList.toggle('vis', paradaOn);
+}
+document.querySelector('.parada-bar').onclick = toggleParada;
+
+function checkOtro() {
+  const v = document.getElementById('pMotivo').value;
+  document.getElementById('pOtroField').style.display = v === 'Otro' ? 'block' : 'none';
+}
+
+// ---- GENERAR MENSAJE ----
+function generarMensaje() {
+  goStep(4);
+
+  const fecha = document.getElementById('fecha').value;
+  const hIni  = document.getElementById('hIni').value;
+  const hFin  = document.getElementById('hFin').value;
+
+  // Formato fecha legible
+  const fechaObj = new Date(fecha + 'T12:00:00');
+  const dias = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const fechaFmt = `${dias[fechaObj.getDay()]} ${fechaObj.getDate()} ${meses[fechaObj.getMonth()]}`;
+
+  // Horas trabajadas
+  const [hi,mi] = hIni.split(':').map(Number);
+  const [hf,mf] = hFin.split(':').map(Number);
+  const minsTot = (hf*60+mf)-(hi*60+mi);
+  const hDec = (minsTot/60).toFixed(2);
+
+  // Armadoras con producción
+  let lineas = '';
+  let totalUnidades = 0;
+
+  ARMADORAS.forEach(a => {
+    const lotes = (lotePorArmadora[a.nombre] || []).filter(l => l.prod && l.uni && Number(l.uni) > 0);
+    if (lotes.length === 0) return;
+
+    lotes.forEach(l => {
+      const uni = Number(l.uni);
+      const std = ESTANDARES[l.prod] || null;
+      const eff = std ? Math.round(uni / std * 100) : null;
+      const effStr = eff !== null ? ` | ${eff}%` : '';
+      lineas += `${a.puesto} · ${a.nombre.split(' ')[0]}: ${l.prod} · ${uni.toLocaleString()}u${effStr}\n`;
+      totalUnidades += uni;
+    });
+  });
+
+  if (!lineas) lineas = '(sin producción registrada)\n';
+
+  // Parada
+  let paradaLine = '';
+  if (paradaOn) {
+    const min    = document.getElementById('pMin').value;
+    const mot    = document.getElementById('pMotivo').value;
+    const otro   = document.getElementById('pOtro').value;
+    const mTxt   = mot === 'Otro' ? otro : mot;
+    if (min || mTxt) paradaLine = `⚠️ Parada: ${min || '?'} min — ${mTxt || 'sin motivo'}\n`;
+  }
+
+  const obs = document.getElementById('obs').value;
+  const obsLine = obs ? `💬 ${obs}\n` : '';
+
+  const msg =
+`📦 REPORTE ARMADO CHOCOTEJAS
+📅 ${fechaFmt} · ${turno} · ${hIni}–${hFin} (${hDec}h)
+
+${lineas.trim()}
+
+🔢 Total: ${totalUnidades.toLocaleString()} unidades
+${paradaLine}${obsLine}`.trim();
+
+  document.getElementById('waBubble').textContent = msg;
+}
+
+// ---- COPIAR ----
+function copiar() {
+  const txt = document.getElementById('waBubble').textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    toast('✅ ¡Copiado! Pegalo en WhatsApp');
+  }).catch(() => {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast('✅ ¡Copiado!');
+  });
+}
+
+function nuevo() {
+  ARMADORAS.forEach(a => { lotePorArmadora[a.nombre] = [{ prod: '', uni: '' }]; });
+  paradaOn = false;
+  document.getElementById('sw1').classList.remove('on');
+  document.getElementById('pe1').classList.remove('vis');
+  document.getElementById('pMin').value = '';
+  document.getElementById('pMotivo').value = '';
+  document.getElementById('obs').value = '';
+  renderArmadoras();
+  goStep(1);
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
